@@ -13,25 +13,51 @@ import urllib.error
 import urllib.request
 import zlib
 from html.parser import HTMLParser
+from urllib.parse import urljoin, urlparse
 
 BROWSER_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 
-# robots.txt tokens to check, and whether each one fetches pages at answer time.
+# robots.txt tokens to check, and what each one does. "search" ones fetch pages when an engine answers
+# (or build the index it answers from), so blocking them is a problem. "grounding" is Google-Extended:
+# not a crawler of its own, but it controls whether Gemini apps and Vertex AI grounding may use the site,
+# as well as Gemini training, so blocking it can remove the site from Gemini's citations.
 ROBOTS_TOKENS = {
     "OAI-SearchBot": "search", "ChatGPT-User": "search", "GPTBot": "training",
     "PerplexityBot": "search", "Perplexity-User": "search",
     "Claude-SearchBot": "search", "Claude-User": "search", "ClaudeBot": "training",
-    "Google-Extended": "training", "Bingbot": "search", "Applebot-Extended": "training",
+    "Googlebot": "search", "Google-Extended": "grounding", "Bingbot": "search",
+    "DuckAssistBot": "search", "MistralAI-User": "search",
+    "Meta-ExternalAgent": "training", "Amazonbot": "training", "Applebot-Extended": "training",
 }
 
 # User agents used to test whether a CDN or firewall treats AI crawlers differently.
 CRAWLER_UAS = {
     "OAI-SearchBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot",
+    "ChatGPT-User": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
     "GPTBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.1; +https://openai.com/gptbot",
     "PerplexityBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+    "Perplexity-User": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)",
     "ClaudeBot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+    "Claude-User": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
+    "Googlebot": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Bingbot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36",
+    "Meta-ExternalAgent": "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
+    "Amazonbot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot) Chrome/119.0.6045.214 Safari/537.36",
+    "DuckAssistBot": "DuckAssistBot/1.2; (+http://duckduckgo.com/duckassistbot.html)",
+    "MistralAI-User": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-User/1.0; +https://docs.mistral.ai/robots)",
 }
+
+CDN_CAVEAT = ("The CDN test sends each crawler's user agent from your own IP address. Cloudflare and other CDNs "
+              "verify real bots by their IP addresses, so this can be wrong both ways: a CDN may block the fake "
+              "bot while letting the real one in (common for Googlebot and Bingbot), or let the fake one in "
+              "while blocking the real one. Confirm a block in the CDN's bot settings or server logs before fixing it.")
+
+# Crawl sampling: pages buyers and AI care about first, boilerplate pages last.
+KEY_PAGE = re.compile(r"/(pricing|plans?|blogs?|articles|resources|learn|docs?|documentation|guides?|compare|comparisons?|vs|alternatives?|"
+                      r"products?|features?|solutions?|platform|integrations?|use-cases?|customers?)(/|$|-)|-vs-|-alternatives?(/|$)")
+BOILERPLATE = re.compile(r"/(terms|tos|privacy|legal|cookies?|careers|jobs|security|trust|our-team|team|about|about-us|"
+                         r"company|imprint|impressum|gdpr|dpa|accessibility|press|brand|contact)(/|$|[-.])")
 
 CTX = ssl.create_default_context()
 
@@ -140,10 +166,29 @@ def norm(url):
     return re.sub(r"^https?://(www\.)?", "", url)
 
 
+def crawl_order(urls):
+    """Key pages (pricing, blog, docs, comparisons, product) first, then other pages, then legal and
+    company boilerplate. Within each tier, take one page per top-level section in turn, shortest first,
+    so 300 blog posts don't crowd out the product pages."""
+    tiers = ([], [], [])
+    for u in sorted(urls, key=lambda u: (urlparse(u).path.rstrip("/").count("/"), len(u))):
+        path = urlparse(u).path.lower()
+        tiers[2 if BOILERPLATE.search(path) else 0 if KEY_PAGE.search(path) else 1].append(u)
+    ordered = []
+    for tier in tiers:
+        sections = {}
+        for u in tier:
+            sections.setdefault((urlparse(u).path.strip("/").split("/") or [""])[0], []).append(u)
+        queues = list(sections.values())
+        while queues:
+            ordered += [q.pop(0) for q in queues]
+            queues = [q for q in queues if q]
+    return ordered
+
+
 def crawl(urls, limit):
-    # Short paths first: marketing pages usually sit near the root.
     urls = list(dict.fromkeys(urls))
-    picked = (urls[:2] + sorted(urls[2:], key=lambda u: (u.count("/"), len(u))))[:limit]
+    picked = (urls[:2] + crawl_order(urls[2:]))[:limit]
     rows, problems, unreachable = [], [], []
     for u in picked:
         status, headers, html, final = fetch(u)
@@ -163,7 +208,7 @@ def crawl(urls, limit):
             problems.append(f"{u} has a noindex tag, so search engines and AI search won't show it.")
         if not canonical:
             problems.append(f"{u} has no canonical tag.")
-        elif norm(canonical) != norm(final):
+        elif norm(urljoin(final, canonical)) != norm(final):
             problems.append(f"{u} has a canonical pointing to a different page ({canonical}).")
         if chars < 200:
             problems.append(f"{u} has only {chars} characters of text in its raw HTML (needs JavaScript to show content).")
@@ -209,6 +254,37 @@ def blocked(groups, token, path="/"):
             if best is None or len(rule_path) > len(best[1]) or (len(rule_path) == len(best[1]) and allow):
                 best = (allow, rule_path)
     return bool(best and not best[0])
+
+
+def related_hosts(domain, urls):
+    """docs.* and blog.* subdomains of the site seen in the sitemap or homepage links."""
+    root = domain.removeprefix("www.")
+    found = set()
+    for u in urls:
+        h = urlparse(u).netloc.lower().split(":")[0]
+        if h.startswith(("docs.", "blog.")) and h.endswith("." + root):
+            found.add(h)
+    return sorted(found)
+
+
+def check_robots(groups, paths):
+    """{token: [blocked paths]} for every token in ROBOTS_TOKENS."""
+    return {token: [p for p in paths if blocked(groups, token, p)] for token in ROBOTS_TOKENS}
+
+
+def robots_problems(where, blocked_paths):
+    problems = []
+    for token, paths in blocked_paths.items():
+        if not paths:
+            continue
+        kind, shown = ROBOTS_TOKENS[token], ", ".join(paths)
+        if kind == "search":
+            problems.append(f"{where} robots.txt blocks {token} from {shown}. {token} fetches pages for answers "
+                            "(or builds the index answers come from), so that engine can't read those pages.")
+        elif kind == "grounding":
+            problems.append(f"{where} robots.txt blocks Google-Extended from {shown}. That also stops Gemini apps and "
+                            "Vertex AI grounding from using those pages, which can remove the site from Gemini's citations.")
+    return problems
 
 
 def looks_challenged(status, headers, body):
@@ -300,16 +376,16 @@ def main():
         unreachable.append(f"{base}/robots.txt: {robots_txt.removeprefix('ERROR: ')}")
     robots_txt = robots_txt if r_status == 200 else ""
     groups = robots_rules(robots_txt)
-    report["robots_txt"] = {"status": r_status, "blocked_from_homepage": {}}
-    for token, kind in ROBOTS_TOKENS.items():
-        is_blocked = blocked(groups, token)
-        report["robots_txt"]["blocked_from_homepage"][token] = is_blocked
-        if is_blocked and kind == "search":
-            problems.append(f"robots.txt blocks {token}, which fetches pages when answering. That engine can't read the site.")
+    key_paths = list(dict.fromkeys(["/", "/blog/", "/docs/", args.pricing]))
+    blocked_paths = check_robots(groups, key_paths)
+    report["robots_txt"] = {"status": r_status, "paths_checked": key_paths,
+                            "blocked_paths": {t: p for t, p in blocked_paths.items() if p}}
+    problems.extend(robots_problems("The site's", blocked_paths))
 
     # CDN / firewall: same homepage as AI crawler user agents
     report["crawler_fetch"] = {}
     browser_ok = status == 200
+    report["crawler_fetch_caveat"] = CDN_CAVEAT
     for name, ua in CRAWLER_UAS.items():
         c_status, c_headers, c_body, _ = fetch(base + "/", ua=ua)
         if c_status is None:
@@ -320,7 +396,7 @@ def main():
         report["crawler_fetch"][name] = {"status": c_status, "challenged": challenged}
         if browser_ok and challenged:
             problems.append(f"Homepage loads for a browser but {name} gets status {c_status} or a challenge page. "
-                            "The CDN or firewall is blocking it even if robots.txt allows it.")
+                            "The CDN or firewall may be blocking it even if robots.txt allows it (see the CDN caveat).")
 
     # llms.txt
     l_status, _, l_body, _ = fetch(base + "/llms.txt", limit=500_000)
@@ -355,6 +431,19 @@ def main():
     elif sm["distinct_lastmod_dates"] == 1 and sm["urls_counted"] > 20:
         problems.append("Every sitemap URL has the same last-modified date, so the dates carry no information.")
 
+    # robots.txt on docs.* and blog.* subdomains linked from the sitemap or homepage
+    links = [urljoin(final_url, h) for h in re.findall(r"""href\s*=\s*["']([^"']+)""", html)] if status == 200 else []
+    report["subdomain_robots_txt"] = {}
+    for sub in related_hosts(domain, sitemap_urls + links):
+        s_status, _, s_txt, _ = fetch(f"https://{sub}/robots.txt")
+        if s_status is None:
+            unreachable.append(f"https://{sub}/robots.txt: {s_txt.removeprefix('ERROR: ')}")
+            continue
+        s_blocked = check_robots(robots_rules(s_txt if s_status == 200 else ""), ["/"])
+        report["subdomain_robots_txt"][sub] = {"status": s_status,
+                                               "blocked_paths": {t: p for t, p in s_blocked.items() if p}}
+        problems.extend(robots_problems(sub, s_blocked))
+
     if args.crawl:
         same_site = [u for u in sitemap_urls if norm(u).split("/")[0].endswith(domain.removeprefix("www."))]
         must = [base + "/", base + args.pricing]
@@ -374,6 +463,7 @@ def main():
     print("\nProblems found:" if problems else "\nNo problems found by the automatic checks.")
     for p in problems:
         print(" -", p)
+    print("\nCaveat:", CDN_CAVEAT)
     if unreachable:
         print("\nCouldn't fetch these (network errors or timeouts, not site problems; check them with curl or rerun):")
         for u in unreachable:
