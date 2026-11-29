@@ -8,7 +8,7 @@ The fastest measured lift in our records came from pages titled as the buyer's e
    - **Category**: in your category's words.
    - **Jobs**: in the words of someone who has the problem, with your category's vocabulary banned. Enforce the ban with a check, not by intention.
 2. Run both on several engines. For each question, record whether any vendor is named.
-3. Rank job questions by how often the answers name **nobody**. Those are vacancies. In our audits, 60% to 99% of job answers often named no vendor.
+3. Rank job questions by how often the answers name **nobody**. Those are vacancies. In our audits, between about 60% and 99% of job answers named no vendor.
 4. Check who gets cited for each question. If vendor sites get a large share of citations (category questions often), your own page can win. If vendors get very little (one audit: about 27% for category questions vs about 7% for job questions), the answer is built from communities, authorities and docs. Then your page should be written to be cited by them, and you also need presence there.
 5. Before claiming a vacancy is an opportunity, check that the wording does not simply summon the brand. Compare similar questions with and without category words.
 
