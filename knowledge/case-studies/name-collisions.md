@@ -4,7 +4,7 @@ A pattern cluster from eight audits where the brand name was shared with another
 
 ## Situation
 
-The brand name was not unique. In each case the founders knew this in theory. None knew how much it was costing them.
+The brand name was not unique, or the company had changed what it did and kept the name. Each wanted to know why engines described it wrongly or not at all.
 
 ## What the audits found
 
