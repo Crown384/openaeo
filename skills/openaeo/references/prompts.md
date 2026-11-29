@@ -64,3 +64,5 @@ These are only for the accuracy check in Step 4. Keep them out of the scoreboard
 | "Lumen Auth reviews" | names the brand | "is it worth paying for an auth provider or should we build our own" |
 | "authentication" | a keyword, not a question | "best auth API for a b2b saas that needs SSO" |
 | "top 10 identity and access management platforms for enterprises in 2026" | nobody types this | "auth that works with okta for enterprise customers" |
+
+Deeper method, with the evidence behind each rule (job-word cohorts, capability pinning, locale, skew gates): `knowledge/method/prompt-research.md` in the openaeo repo.

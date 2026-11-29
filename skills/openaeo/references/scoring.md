@@ -60,3 +60,5 @@ Put the count of each label in the report. The biggest label is usually the firs
 - With one run per prompt, say "one sample per prompt" next to every number.
 - Don't compare two runs collected differently (different engines, logged in vs out, different country).
 - A brand that appears in 3 of 40 answers isn't "losing"; it may be early. Say what the answers show, not a verdict.
+
+Deeper method (brand detection traps, position weighting, when a rank is worth showing): `knowledge/method/scoring.md` in the openaeo repo.
