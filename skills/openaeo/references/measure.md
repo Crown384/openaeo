@@ -1,6 +1,6 @@
 # Measuring business impact
 
-Visibility without signups is a chart, not a channel. Set up these four, in order of effort.
+Visibility without signups is a chart, not a channel. Set up these, roughly in order of effort.
 
 ## 1. AI referral traffic
 
@@ -12,7 +12,20 @@ Visits that come from AI assistants carry a referrer from their sites. Track the
 
 Ask the user which tool they use, and give the exact steps for that one. If you can't check the current menus in their tool, say the menu names may have moved.
 
-Note for the user: many AI visits arrive with no referrer (copied links, app traffic), so this undercounts.
+ChatGPT also tags many of the links it shows: `utm_source=chatgpt.com` or `utm_source=openai`, depending on where in the answer the link appears (cited sources often carry `utm_source=openai`). Count visits with either value as AI traffic too: in GA4 add "Session source matches regex `chatgpt\.com|openai`" to the same channel, and in PostHog break down by `utm_source`. A visit can carry the tag with no referrer, or the referrer with no tag.
+
+Note for the user: many AI visits arrive with no referrer and no tag (copied links, app traffic), so this undercounts. Google AI Mode and AI Overview clicks are worse: they arrive as ordinary Google organic search, and analytics can't tell them apart from a normal search click. Search Console doesn't split them out either, so treat Google's AI surfaces as invisible in analytics and measure them by the answers themselves.
+
+## AI crawler hits in server logs
+
+Referrals show people; server logs show the AI engines fetching pages, which comes first. If the user can export access logs (or use Vercel, Netlify or Cloudflare log views), count hits by bot and page:
+
+```bash
+grep -Eio "OAI-SearchBot|ChatGPT-User|GPTBot|PerplexityBot|Perplexity-User|Claude-SearchBot|Claude-User|ClaudeBot|bingbot|Googlebot|DuckAssistBot|MistralAI-User" access.log | sort | uniq -c | sort -rn
+grep -Ei "ChatGPT-User|Perplexity-User|Claude-User|MistralAI-User" access.log | awk '{print $7}' | sort | uniq -c | sort -rn | head -30
+```
+
+The first counts hits per bot. The second lists the pages that user-triggered fetchers (a person asked an AI something and it opened your page) read most: these are the pages AI is answering from right now. User agents can be faked; for a firm number, check the IP against each vendor's published ranges. Record the last 30 days as a baseline with the rest.
 
 ## 2. "How did you hear about us"
 
