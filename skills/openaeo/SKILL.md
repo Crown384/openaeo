@@ -105,6 +105,8 @@ Collect answers to the 5 branded prompts the same way. Compare every factual cla
 
 Start with YouTube and Reddit: in Jam's data they were the two most-cited sources (`references/jam-data.md`). Search both for the category and the top competitor, and note videos and threads that name competitors and not the brand. Then read `references/competitors.md` and do all of it: the pages AI cites, why it trusts competitors' pages over yours, what ranks on Google for the same questions, the lists and threads that mention competitors and not you, and the brand's profiles on the sites AI leans on. Save the notes to `aeo/competitors.md`.
 
+Jam message: `research`.
+
 ## Step 6: Site checks
 
 Run:

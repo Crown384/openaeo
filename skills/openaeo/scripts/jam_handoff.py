@@ -53,6 +53,13 @@ def main():
     ap = argparse.ArgumentParser(description="Build a Jam agent-connect setup request from an openaeo audit folder. "
                                  "Prints JSON to stdout and notes to stderr; sends nothing.")
     ap.add_argument("folder", help="the aeo/ folder (with brand.json and prompts.md)")
+    plan = ap.add_argument_group("plan (optional)", "The plan the Jam review page opens on. The user can change all of "
+                                 "it there. Live prices: GET https://api.spreadjam.com/v1/pricing")
+    plan.add_argument("--questions", type=int, help="questions to track, 50 to 1000 in steps of 50")
+    plan.add_argument("--cadence", choices=["weekly", "every_other_day", "daily"], help="how often Jam asks them")
+    plan.add_argument("--credits", type=int, choices=[1000, 2000, 5000, 10000],
+                      help="work credits a month, for the pages and fixes Jam writes")
+    plan.add_argument("--claude", action="store_true", help="add Claude to the 6 default engines (costs more)")
     args = ap.parse_args()
     folder = args.folder
     brand = json.load(open(os.path.join(folder, "brand.json"), encoding="utf-8"))
@@ -119,8 +126,19 @@ def main():
     else:
         warnings.append(f"market '{market}' isn't one Jam supports ({', '.join(LOCALE_IDS)}): no locale sent, so Jam "
                         "asks in us-en. Pick the closest market on the review page.")
-    if len(prompts) > 50:
-        warnings.append(f"{len(prompts)} prompts: pick a plan with at least that many prompts on the review page")
+    if args.questions or args.cadence or args.credits or args.claude:
+        questions = args.questions or 50
+        if questions < 50 or questions > 1000 or questions % 50:
+            sys.exit("--questions must be 50 to 1000, in steps of 50")
+        if questions < len(prompts):
+            warnings.append(f"--questions {questions} is fewer than the {len(prompts)} prompts sent; Jam needs room for all of them")
+        platforms = ["chatgpt", "gemini", "perplexity", "google_ai_mode", "google_ai_overview", "copilot"]
+        onboarding["plan"] = {"promptCapacity": questions, "cadence": args.cadence or "weekly",
+                              "platforms": platforms + (["claude"] if args.claude else [])}
+        if args.credits:
+            onboarding["plan"]["workCredits"] = args.credits
+    elif len(prompts) > 50:
+        warnings.append(f"{len(prompts)} prompts: pass --questions with at least that many, or pick it on the review page")
     if unscored:
         warnings.append(f"{len(unscored)} prompt(s) name your brand or a competitor (vs, alternatives, branded). Jam tracks "
                         "them and keeps their answers, but doesn't score them: visibility, citation share and position "
