@@ -1,6 +1,6 @@
 # How to write an audit report or proposal a founder can act on
 
-Distilled from about 40 AEO audits and about ten proposals. The reports that got acted on were short, led with one sentence of diagnosis, and ended with a ranked list of specific changes. The ones that did not get acted on led with a score.
+Distilled from about 40 AEO audits and about ten proposals. The format below is what we converged on: short, one sentence of diagnosis up front, and a ranked list of specific changes at the end. A score on its own tells a founder nothing to do.
 
 ## The shape
 
