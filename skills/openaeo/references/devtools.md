@@ -37,7 +37,7 @@ Agents copy old examples from blog posts, Stack Overflow and old docs versions. 
 
 ## 6. Other agents, fix and retest
 
-- Claude is tested automatically. For Cursor, Codex or Copilot, put the step 2 task in `aeo/paste-pack.md` and ask the user to run it in a fresh project and paste back where it failed.
+- Claude is tested automatically. For Cursor, Codex or Copilot, put the step 2 task in `aeo/agents/other-agents.md` and ask the user to run it in a fresh project and paste back where it failed.
 - After a docs fix ships, run the same task again in a fresh subagent and record whether it now finishes.
 - Rerun this whole check after every major release, new SDK version or API version.
 

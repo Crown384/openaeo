@@ -30,6 +30,24 @@ Use discovery prompts only (not branded).
 
 Split each by engine, by prompt `type`, and by `words` (category vs buyer).
 
+## The words gap (Jam's main finding)
+
+Compare the recommended rate on `category` prompts with `buyer` prompts. Jam's audits found this gap is usually the biggest finding (see `references/jam-data.md`): brands that win when people use the category's name often vanish when a buyer describes the problem in their own words. Report both numbers side by side.
+
+## Why you lost each question
+
+For every discovery prompt where the brand wasn't recommended, give it exactly one label. Each label has a different fix, so this is what turns the score into a plan.
+
+| Label | What the answer shows | Usual fix |
+|---|---|---|
+| Open ground | recommends no vendor at all | publish the clearest answer to that exact question; nobody owns it yet |
+| Not in the running | doesn't name or cite the brand | get onto the pages it cites (lists, Reddit, YouTube), or build the page type it cites |
+| Cited, not picked | cites the brand's site, recommends others | fix the cited page: who it's for, pricing, a comparison, proof |
+| Named, not picked | names the brand but recommends others | find the reason it gives (price, missing feature, "for enterprise") and answer it on the site and in third-party sources |
+| Wrong facts | describes the brand incorrectly | fix the source page it cites (Step 4) |
+
+Put the count of each label in the report. The biggest label is usually the first thing to fix.
+
 ## Also flag
 
 - **Untracked competitors:** brands recommended in 2+ answers that aren't in `brand.json`.
