@@ -24,7 +24,7 @@ API answers are not what buyers see. The consumer apps add their own instruction
 
 Collect from the consumer app when you can:
 
-- Use a logged-out window or a temporary chat, so your history doesn't steer the answer.
+- Use a temporary chat (ChatGPT: Temporary Chat; other apps: their no-history mode), so your history doesn't steer the answer. A logged-out window works too, but on ChatGPT it can get a different model than signed-in buyers see.
 - Set the location to the market you sell in (a VPN, or a colleague there) and record it.
 - Copy with the app's own copy button: it keeps the links.
 
@@ -77,7 +77,7 @@ Don't put a summariser between the raw answer and your analysis. In our own work
 The whole method works with a browser and a folder of text files:
 
 1. Make a paste pack: one numbered block per prompt.
-2. Open a logged-out window per engine, paste, wait for the full answer, copy with the copy button, save as `answers/<engine>/<id>.md`.
+2. Open a temporary chat per engine, paste, wait for the full answer, copy with the copy button, save as `answers/<engine>/<id>.md`.
 3. Note the date and country at the top of each file.
 
 Two engines times 20 prompts is about an hour. That is the real cost of doing it yourself, and the main thing tracking tools save.

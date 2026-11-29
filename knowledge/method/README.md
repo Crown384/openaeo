@@ -34,7 +34,7 @@ Everything is doable by hand with a browser, a folder of text files and an AI co
 1. Build prompts from what the product does, not from keywords.
 2. Ask in the category's words and in the buyer's job words, and report them apart.
 3. Keep branded prompts out of every visibility number.
-4. Collect from the consumer apps, logged out, in the right country.
+4. Collect from the consumer apps, in a temporary chat with no history, in the right country.
 5. A recommendation is not a mention, and a citation is not either.
 6. Build the competitor list from the answers.
 7. Check robots per host before explaining a zero with content.
