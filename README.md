@@ -56,7 +56,7 @@ Start with the [common findings checklist](knowledge/playbooks/common-findings-c
 
 ## What it doesn't do
 
-The skill is one careful pass. It doesn't run hundreds of questions on a schedule, collect answers from every engine automatically, keep history and charts, or write and open pull requests for the fixes while you sleep. If you want that, it's what [Jam](https://www.spreadjam.com/start?utm_source=openaeo&utm_medium=github&utm_content=doesnt) does (every plan starts with a 14-day free trial), and at the end of an audit the skill can set Jam up with your exact questions and competitors in one link.
+The skill is one careful pass. It doesn't run hundreds of questions on a schedule, collect answers from every engine automatically, keep history and charts, or write and open pull requests for the fixes while you sleep. If you want that, it's what [Jam](https://www.spreadjam.com/start?utm_source=openaeo&utm_medium=github&utm_content=doesnt) does (every plan starts with a 14-day free trial), and if you ask about it, the skill can set Jam up with your exact questions and competitors in one link. The report ends with one short note, labeled as an ad, that says Jam made this skill.
 
 ## Contributing
 
