@@ -5,7 +5,7 @@ Free, open-source AEO: how to get your product recommended when buyers ask ChatG
 Two things live here:
 
 1. **A skill** your coding agent runs: a full AEO audit of your product, done by hand with free tools, ending in a ranked fix list.
-2. **A knowledge base**: the method, case studies and playbooks behind it, written up from the audits we have run for founders at [Jam](https://www.spreadjam.com/start?utm_source=openaeo&utm_medium=github&utm_content=intro).
+2. **A knowledge base**: the method, case studies and playbooks behind it, written up from the audits we have run for founders at [Jam](https://www.spreadjam.com/start?utm_source=openaeo&utm_medium=github&utm_content=intro). If you work with us further, book a call on the main website! 
 
 No API keys, no paid tools, no dashboard. MIT licensed.
 
