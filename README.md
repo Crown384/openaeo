@@ -24,6 +24,8 @@ No API keys, no paid tools, no dashboard. MIT licensed.
 | Measure             | Sets up AI referral tracking in GA4 or PostHog, a "how did you hear about us" option and signup attribution.                                                                                                                                  |
 | Rerun               | Saves everything so you can rerun the same questions after shipping and see what moved.                                                                                                                                                       |
 
+After the audit, open `aeo/report.md` for the ranked fixes and `aeo/fixes/` for any pages, emails or edits you asked it to draft.
+
 ### Install (Claude Code)
 
 ```
