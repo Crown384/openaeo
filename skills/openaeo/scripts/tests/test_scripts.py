@@ -86,6 +86,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert s["brand_recommended"] == "1/2" and s["share_of_voice"]["Gatehouse"] == "40.0%", s
     assert s["recommended_names_matching_no_tracked_brand"] == {"Okta": 1} and "WARNING" in res.stdout
     assert [r["recommended"] for r in d["answers"] if r["id"] == "p01"] == [["keystone auth", "lumen", "GATEHOUSE"]]
+with tempfile.TemporaryDirectory() as tmp:
+    empty_answers = os.path.join(tmp, "answers")
+    os.makedirs(os.path.join(empty_answers, "chatgpt"))
+    res = subprocess.run([sys.executable, "-I", os.path.join(SCRIPTS, "score_answers.py"), AEO,
+                          "--answers", empty_answers, "--out", os.path.join(tmp, "r.json")],
+                         capture_output=True, text=True)
+    assert res.returncode == 1 and "No discovery answers" in res.stderr and "Traceback" not in res.stderr, res.stderr
 print("score_answers fixture checks passed")
 
 # jam_handoff.py: 8

@@ -170,6 +170,9 @@ def main():
             })
 
     discovery = [r for r in rows if r["type"] != "branded"]
+    if not discovery:
+        sys.exit(f"No discovery answers in {answers_dir}. Save each answer as <engine>/<id>.md, "
+                 "for example chatgpt/p01.md, then run this again.")
 
     def rate(rs, key):
         return f"{sum(1 for r in rs if r[key])}/{len(rs)}" if rs else "0/0"
